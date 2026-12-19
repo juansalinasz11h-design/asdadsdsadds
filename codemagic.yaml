@@ -1,0 +1,30 @@
+
+workflows:
+  ios-build:
+    name: Robot Control iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          cd RobotControl_iPhone_Source/RobotControliOS
+          xcodegen generate
+      - name: Build iOS app
+        script: |
+          cd RobotControl_iPhone_Source/RobotControliOS
+          xcodebuild \
+            -project RobotControliOS.xcodeproj \
+            -scheme RobotControliOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    artifacts:
+      - "**/build/ios/**/*.app"
+      - "**/*.ipa"
