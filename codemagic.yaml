@@ -9,6 +9,16 @@ workflows:
       xcode: latest
 
     scripts:
+      - name: Check repository
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          echo "Repository contents:"
+          ls -la
+          echo "Project configurations:"
+          find . -name "project.yml"
+          find . -name "project.yaml"
+
       - name: Install XcodeGen
         script: |
           set -e
@@ -17,55 +27,19 @@ workflows:
       - name: Generate Xcode project
         script: |
           set -e
-          cd RobotControl_iPhone_Source/RobotControliOS
-          xcodegen generate
+          cd "$CM_BUILD_DIR"
 
-      - name: Build iOS app
-        script: |
-          set -e
+          SPEC=$(find . -type f \( -name "project.yml" -o -name "project.yaml" \) -print -quit)
 
-          cd RobotControl_iPhone_Source/RobotControliOS
-
-          PROJECT=$(find . -name "*.xcodeproj" -type d -print -quit)
-
-          if [ -z "$PROJECT" ]; then
-            echo "ERROR: Xcode project not found"
+          if [ -z "$SPEC" ]; then
+            echo "ERROR: XcodeGen configuration not found"
             exit 1
           fi
 
-          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["project"]["schemes"][0])')
+          echo "Configuration found: $SPEC"
 
-          xcodebuild \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          cd "$(dirname "$SPEC")"
+          xcodegen generate --spec "$(basename "$SPEC")"
 
-      - name: Create IPA file
-        script: |
-          set -e
-
-          APP=$(find "$CM_BUILD_DIR/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" -type d -print -quit)
-
-          if [ -z "$APP" ]; then
-            echo "ERROR: Compiled iOS app not found"
-            exit 1
-          fi
-
-          mkdir -p "$CM_BUILD_DIR/ipa/Payload"
-
-          cp -R "$APP" "$CM_BUILD_DIR/ipa/Payload/"
-
-          cd "$CM_BUILD_DIR/ipa"
-
-          zip -qr RobotControl.ipa Payload
-
-          echo "IPA created successfully"
-          ls -lh RobotControl.ipa
-
-    artifacts:
-      - ipa/*.ipa
+          echo "Generated Xcode projects:"
+          find . -name "*.xcodeproj" -type d
