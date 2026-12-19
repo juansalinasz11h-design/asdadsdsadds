@@ -1,39 +1,34 @@
 name: RobotTweaks
+
 options:
-  bundleIdPrefix: com.robottweaks
   deploymentTarget:
     iOS: "16.0"
-  createIntermediateGroups: true
-settings:
-  MARKETING_VERSION: "6.0"
-  CURRENT_PROJECT_VERSION: "1"
-  DEVELOPMENT_TEAM: ""
-  CODE_SIGN_STYLE: Manual
-  CODE_SIGNING_REQUIRED: NO
-  CODE_SIGNING_ALLOWED: NO
+
 targets:
   RobotTweaks:
     type: application
     platform: iOS
+
     sources:
       - Sources
+
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.robottweaks.app
-      INFOPLIST_KEY_CFBundleDisplayName: ROBOT TWEAKS
-      INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-      INFOPLIST_KEY_UILaunchScreen_Generation: YES
-      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-      INFOPLIST_KEY_UIRequiresFullScreen: YES
-      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    info:
-      path: Sources/Info.plist
-      properties:
-        CFBundleDisplayName: ROBOT TWEAKS
-        LSRequiresIPhoneOS: true
-        UIRequiredDeviceCapabilities: [armv7]
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-        NSPhotoLibraryAddUsageDescription: Save wallpapers and exports
-        NSCameraUsageDescription: QR scanning and sensors
-        NSLocationWhenInUseUsageDescription: Network and location diagnostics
-        NSMotionUsageDescription: Sensor lab
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.robot.tweaks
+        PRODUCT_NAME: RobotTweaks
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: RobotTweaks
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save wallpapers to Photos."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+
+schemes:
+  RobotTweaks:
+    build:
+      targets:
+        RobotTweaks: all
