@@ -18,3 +18,4 @@ targets:
         INFOPLIST_KEY_UIRequiresFullScreen: NO
         INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
         TARGETED_DEVICE_FAMILY: '1,2'
+        GENERATE_INFOPLIST_FILE: "YES"
