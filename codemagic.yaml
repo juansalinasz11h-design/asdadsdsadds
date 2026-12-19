@@ -9,22 +9,42 @@ workflows:
     scripts:
       - name: Install XcodeGen
         script: |
-          brew install xcodegen
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+
       - name: Generate Xcode project
         script: |
+          set -e
           cd RobotControl_iPhone_Source/RobotControliOS
+          pwd
+          ls -la
           xcodegen generate
+          find . -name "*.xcodeproj" -print
+
       - name: Build iOS app
         script: |
+          set -e
           cd RobotControl_iPhone_Source/RobotControliOS
+
+          PROJECT=$(find . -name "*.xcodeproj" -type d -print -quit)
+
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: Xcode project not found"
+            exit 1
+          fi
+
+          echo "Using project: $PROJECT"
+
+          xcodebuild -list -project "$PROJECT"
+
+          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["project"]["schemes"][0])')
+
+          echo "Using scheme: $SCHEME"
+
           xcodebuild \
-            -project RobotControliOS.xcodeproj \
-            -scheme RobotControliOS \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             build
-    artifacts:
-      - "**/build/ios/**/*.app"
-      - "**/*.ipa"
