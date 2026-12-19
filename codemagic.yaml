@@ -1,7 +1,6 @@
-
 workflows:
   ios-build:
-    name: RobotTweaks iOS
+    name: Robot Tweaks IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
 
@@ -17,25 +16,60 @@ workflows:
       - name: Generate Xcode project
         script: |
           set -e
-          cd "$CM_BUILD_DIR/RobotTweaks_iOS27"
+          cd "$CM_BUILD_DIR"
+
+          SPEC=$(find . -name "project.yml" -type f -print -quit)
+
+          if [ -z "$SPEC" ]; then
+            echo "ERROR: project.yml not found"
+            exit 1
+          fi
+
+          cd "$(dirname "$SPEC")"
           xcodegen generate
 
-      - name: Validate Xcode project
+      - name: Build iOS app
         script: |
           set -e
-          cd "$CM_BUILD_DIR/RobotTweaks_iOS27"
-          xcodebuild -list -project RobotTweaks.xcodeproj
+          cd "$CM_BUILD_DIR"
 
-      - name: Compile for simulator
-        script: |
-          set -e
-          cd "$CM_BUILD_DIR/RobotTweaks_iOS27"
+          PROJECT=$(find . -name "*.xcodeproj" -type d -print -quit)
+
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: Xcode project not found"
+            exit 1
+          fi
+
+          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,sys; print(json.load(sys.stdin)["project"]["schemes"][0])')
 
           xcodebuild \
-            -project RobotTweaks.xcodeproj \
-            -scheme RobotTweaks \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
             -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
+            -sdk iphoneos \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Create IPA
+        script: |
+          set -e
+
+          APP=$(find "$CM_BUILD_DIR/build/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" -type d -print -quit)
+
+          if [ -z "$APP" ]; then
+            echo "ERROR: App not found"
+            exit 1
+          fi
+
+          mkdir -p "$CM_BUILD_DIR/output/Payload"
+
+          cp -R "$APP" "$CM_BUILD_DIR/output/Payload/"
+
+          cd "$CM_BUILD_DIR/output"
+
+          zip -qry RobotTweaks.ipa Payload
+
+    artifacts:
+      - output/*.ipa
