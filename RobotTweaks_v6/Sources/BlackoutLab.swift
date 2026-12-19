@@ -229,7 +229,7 @@ struct SystemMonitorView: View {
                     Text("Physical memory: \(ProcessInfo.processInfo.physicalMemory / 1024 / 1024) MB")
                     Text("System uptime: \(Int(ProcessInfo.processInfo.systemUptime)) s")
                     Text("Thermal state: \(thermalString)")
-                    Text("Low power mode: \(ProcessInfo.processInfo.isLowPowerModeEnabled)")
+                    Text("Low power mode: \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")")
                     // Storage simulation
                     Text("Storage free: ~\(Int.random(in: 20...80)) GB (simulated)")
                 }
@@ -475,7 +475,9 @@ struct BrightnessView: View {
     var body: some View {
         VStack {
             Slider(value: $brightness, in: 0...1)
-                .onChange(of: brightness) { UIScreen.main.brightness = brightness }
+                .onChange(of: brightness) { newValue in
+                    UIScreen.main.brightness = newValue
+                }
             Text("Brightness: \(Int(brightness * 100))%")
         }
         .padding()
